@@ -1,0 +1,129 @@
+\documentclass[UTF8,a4paper,zihao=5,fontset=none]{ctexart}
+\usepackage[left=31.5mm,right=31.5mm,top=25.4mm,bottom=25.4mm,footskip=13mm]{geometry}
+\usepackage{needspace}
+\usepackage{amsmath,amssymb,bm,booktabs,tabularx,graphicx,caption,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\setmainfont{Times New Roman}
+\setCJKmainfont[BoldFont=SimSun,ItalicFont=SimSun]{SimSun}
+\setCJKsansfont{SimHei}
+\setCJKmonofont{SimSun}
+\setCJKfamilyfont{zhsong}[BoldFont=SimSun]{SimSun}
+\providecommand{\songti}{\CJKfamily{zhsong}}
+\newcommand{\reporttitle}{神经网络在机器人智能控制中的应用与研究进展}
+\hypersetup{pdftitle={\reporttitle},pdfsubject={自动控制原理下文献阅读报告}}
+\linespread{1}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\ctexset{section={name={,、},number=\chinese{section},format=\centering\songti\zihao{4},aftername={},beforeskip=2ex,afterskip=1.3ex},subsection={number=\arabic{section}.\arabic{subsection},format=\songti\zihao{-4},beforeskip=2.2ex,afterskip=1.2ex},contentsname={目\quad 录}}
+\renewcommand{\refname}{参考文献}
+\makeatletter
+\renewcommand{\@cite}[2]{\unskip\nobreak\textsuperscript{\normalfont[#1\if@tempswa, #2\fi]}}
+\makeatother
+\captionsetup{justification=centering,labelsep=quad,skip=6pt}
+\captionsetup[table]{position=top}
+\setlength{\intextsep}{10pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{12pt}
+\renewcommand{\arraystretch}{1.24}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.78}
+\renewcommand{\textfraction}{.12}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\predisplaypenalty=10000
+\postdisplaypenalty=2500
+\let\originalsubsection\subsection
+\renewcommand{\subsection}{\Needspace{7\baselineskip}\originalsubsection}
+\input{graphics}
+\newcommand{\college}{}
+\newcommand{\major}{}
+\newcommand{\classroom}{}
+\newcommand{\studentnumber}{}
+\newcommand{\studentname}{}
+\newcommand{\teacher}{}
+\newcommand{\field}[2]{\makebox[4em][s]{#1}&\underline{\makebox[72mm][c]{\strut #2}}\\[1.2em]}
+\begin{document}
+\songti\zihao{5}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering\zihao{4}
+\vspace*{25mm}
+《自动控制原理下》文献阅读报告\par
+\vspace{22mm}
+\reporttitle\par
+\vspace{35mm}
+\begin{tabular}{rl}
+\field{学\hfill 院}{\college}
+\field{专\hfill 业}{\major}
+\field{班\hfill 级}{\classroom}
+\field{学\hfill 号}{\studentnumber}
+\field{姓\hfill 名}{\studentname}
+\field{任课教师}{\teacher}
+\end{tabular}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{Roman}
+\pdfbookmark[1]{目录}{contents}
+\begingroup
+\setlength{\parskip}{5pt}
+\tableofcontents
+\endgroup
+\clearpage
+\thispagestyle{plain}
+\phantomsection\addcontentsline{toc}{section}{摘要}
+\vspace*{13mm}
+\begin{center}
+{\zihao{4}\reporttitle\par}
+\vspace{12mm}
+{\zihao{4}摘\quad 要\par}
+\end{center}
+\medskip
+神经网络凭借其非线性函数逼近能力和自学习能力，在机器人智能控制领域得到了广泛应用。为研究神经网络在不同控制系统中的作用，本文选取近十年内发表的五篇研究论文，分别涉及机械臂关节跟踪、移动机器人视觉伺服、连续体机器人逆运动学、柔性机械臂振动抑制及车辆轨迹跟踪。通过对系统数学模型及反馈控制律的推导与比较，分析了神经网络在动力学补偿、价值函数逼近、参数估计及在线优化求解中的应用。文献阅读过程中，我逐渐认识到，神经网络的引入并未消除控制系统对物理模型和状态信息的依赖。即使网络具有较高的逼近精度，系统的实际控制效果仍受到状态可测性、反馈方式及执行器约束等因素的影响。结合本人参与的移动机器人搬运项目，进一步讨论了上述问题在导航、定位与抓取过程中的具体体现。
+
+\bigskip\noindent 关键词：神经网络；机器人控制；系统建模；状态反馈；轨迹跟踪
+
+\clearpage
+\pagenumbering{arabic}
+\section{论文总结}
+\subsection{研究意义与选文依据}
+在自动控制原理的学习中，建立被控对象的数学模型是进行系统分析与控制器设计的重要基础。对于机器人系统而言，机械结构的复杂性、各关节之间的耦合以及运行过程中负载和外部环境的变化，使得建立精确的数学模型往往较为困难。以机械臂为例，即使能够通过动力学方程描述其运动规律，关节摩擦、负载变化及外界扰动等因素仍会使实际运动与模型预测结果产生偏差。如何在模型信息不完全的情况下保证系统的稳定性和跟踪精度，是机器人运动控制中值得研究的问题。
+
+针对上述问题，神经网络凭借其非线性函数逼近能力，为机器人控制系统的设计提供了新的思路。神经网络控制是将人工神经网络引入控制系统，利用其学习能力实现系统辨识、未知动态特性逼近或控制策略优化的一类方法。以机械臂轨迹跟踪为例，当系统的部分动力学参数未知时，可以利用神经网络对难以准确描述的动力学项进行逼近，并将其估计结果作为补偿项引入控制律。这样既可以利用已有的动力学模型进行控制器设计，又能够通过网络参数的在线调整减小模型不确定性对跟踪性能的影响。
+
+在自动控制原理课程中，负反馈是减小系统跟踪误差、改善系统性能的重要手段。引入神经网络后，机器人的运动控制仍然可以建立在这一基本原理之上。图~1 给出了机器人闭环控制系统的一般结构。传感器采集机器人的实际输出 $y$，得到测量信号 $y_m$，经过坐标变换或状态估计得到反馈量 $\hat y$，与参考输入 $r$ 比较形成跟踪误差 $e=r-\hat y$。控制器利用反馈信息及神经网络的计算结果生成控制量 $u$，通过执行器调节机器人的运动状态。
+
+\loopfigure
+
+图中虚线表示不同控制方法可选用的信息来源，并非每个网络都需要同时接收这些信号。
+
+以机械臂末端位置控制为例，关节编码器能够直接测量的是各关节的转角，而控制目标通常是机械臂末端在空间中的位置。因此，在计算跟踪误差之前，还需要利用运动学模型建立关节空间与任务空间之间的映射关系。即使引入神经网络对部分未知动力学特性进行补偿，系统仍然需要相应的测量信息和运动学关系来构成闭环。这也说明了研究神经网络控制方法时，分析被控对象的数学模型及反馈信息具有重要意义。
+
+在学习自动控制原理的过程中，我对神经网络如何参与控制器设计产生了兴趣。对于同一个轨迹跟踪问题，既可以通过神经网络对被控对象的未知动力学特性进行补偿，也可以利用神经网络求解最优控制问题。不同方法对系统模型的依赖程度有何差异，神经网络的引入又会对原有反馈控制系统的设计产生怎样的影响，是我希望通过此次文献阅读进一步了解的问题。
+
+因此，本文选取了近十年内发表于《自动化学报》和《控制理论与应用》的五篇研究论文。其中，文献\cite{p1,p2,p3}分别研究了神经网络在机械臂动力学补偿、移动机器人视觉伺服及连续体机器人逆运动学求解中的应用；文献\cite{p4,p5}则进一步研究了柔性机械臂的双时间尺度组合控制以及基于参数估计的移动机器人预测控制。通过选取具有不同运动特性和控制需求的机器人系统，可以比较各类控制方法在数学建模、状态变量选取及反馈控制律设计等方面的异同。
+
+下文各节沿用相应原文的误差方向。为了看清从模型到指令的推导，本文统一重排了公式编号，引用论文中的公式时另标“原文”。
+\clearpage
+\input{studies}
+\clearpage
+\subsection{五项研究的主要进展}
+综合上述五篇文献可以发现，神经网络在机器人控制中的应用除未知非线性函数的逼近外，还涉及系统参数估计、最优控制及在线优化求解等方面。在这些研究中，机器人原有的运动学和动力学模型仍然是控制器设计的重要基础，神经网络则根据不同的控制需求承担相应的估计与求解任务。于欣波等\cite{p1}将神经网络与扰动观测器相结合，分别对机械臂的未知动力学项和外部扰动进行估计与补偿。罗彪等\cite{p2}在建立移动机器人视觉伺服误差模型的基础上，利用神经网络逼近时变价值函数，进而求取反馈控制律。刘城焱等\cite{p4}则利用柔性机械臂关节运动与弹性振动的时间尺度差异，将这两种方法应用于同一控制系统，分别实现慢子系统的非线性补偿和快子系统的振动抑制。
+
+张润宁等\cite{p3}和张浪文等\cite{p5}针对机器人系统建模过程中存在的不确定性，采用了两种不同的处理方法。对于连续体机器人，由于其本体在运动过程中会发生连续形变，驱动绳的运动与机械臂末端运动之间的映射关系也随之改变。张润宁等利用递归最小二乘法在线估计当前构形下的局部逆运动学映射，并结合变参递归神经网络求解驱动速度，从而避免了建立完整解析逆运动学模型的困难。张浪文等则保留了车辆动力学模型的基本结构，利用卷积神经网络估计随工况变化的轮胎侧偏刚度，在更新预测模型的基础上，通过原对偶神经网络求解满足约束条件的控制增量。
+
+对比这两项研究可以发现，被控对象模型中存在不确定性时，可以根据已有模型信息的完整程度，选择对局部运动关系进行在线辨识，或对模型中的部分未知参数进行估计。结合前述三篇论文，五项研究在数学模型的建立、状态变量的选取以及反馈控制律的设计等方面均存在一定差异，而这些差异也决定了神经网络在各控制系统中所承担的具体任务。
+\clearpage
+\input{discussion}
+\clearpage
+\input{reflection}
+\clearpage
+\input{references}
+\end{document}
+

@@ -12,7 +12,7 @@
 当正定增益矩阵 $K_1$ 给定时，若关节能准确跟随虚拟速度，位置误差就按一阶稳定系统的规律衰减。即使某一时刻关节已经到达期望位置，只要速度仍有偏差，下一时刻就可能再次偏离。因此，力矩控制还要使实际速度跟上这个随位置误差变化的目标。
 
 把 $M$ 和 $C$ 分别拆为参考部分与未知部分，用下标 $0$ 和 $u$ 区分。代入 $\ddot q=\dot e_2+\dot\alpha_1$，将参考惯性项留在等式左侧，原文式（23）至（27）可整理为
-\begin{equation}
+\begin{equation}\label{eq:torque}
   \begin{aligned}
     M_0\dot e_2+C_0\dot q&=\tau-\tau_d-F,\qquad
     F=M\dot\alpha_1+C_u\dot q+G+M_u\dot e_2,\\
@@ -22,32 +22,32 @@
 网络以基函数向量 $\psi(Z)$ 和在线调整的权值 $\hat W$ 逼近合力矩 $F$，无需逐项辨识连杆质量和转动惯量。观测器则利用速度误差构造辅助状态，从其估计值中扣除已知的误差函数，得到 $\hat\tau_d$。由于扰动在动力学方程右端取负号，补偿时应加上估计值。将力矩代回，参考项合并为 $-C_0e_2$，其余未抵消的力矩来自网络逼近和扰动估计的偏差。网络输入 $Z$ 还含 $\dot e_2$ 与 $\dot\alpha_1$，实际使用时须考虑求导引入的噪声。
 
 力矩中引入 $-e_1$ 还有一个作用。位置误差能量 $e_1^{\mathrm T}e_1/2$ 的导数含有交叉项 $e_1^{\mathrm T}e_2$，而速度误差能量的导数中恰好出现 $-e_2^{\mathrm T}e_1$，两项相消，便于同时分析两层误差。作者把两层跟踪误差、权值误差和扰动估计误差一同计入李雅普诺夫函数 $V$。在初值位于给定紧集、状态可测、扰动变化率与逼近残差有界且增益选取使 $\rho>0$ 的条件下，由原文式（37）积分可得
-\begin{equation}
+\[
   \dot V\leq-\rho V+b
   \quad\Longrightarrow\quad V(t)\leq V(0)\mathrm e^{-\rho t}
   +\frac{b}{\rho}\bigl(1-\mathrm e^{-\rho t}\bigr).
-\end{equation}
+\]
 常数 $b$ 不为零时，上界保留了余量。作者给出的是误差半全局一致有界的结论。原文图 6 至图 11 在两转动一伸缩关节的仿真中比较了有无观测器时的跟踪曲线，加入观测器后扰动对跟踪的影响减小。
 
-在 Baxter 单臂实验中，作者先记录一段关节运动，再把记录的 343 个节点作为参考，让七个关节在 7 秒内重复这段运动。原文图 18 的肩关节 S0 在开始阶段转角变化较快。比例微分控制下，实际角度起初落后于参考，约在第 2 秒越过参考曲线，随后又从上方回落。采用所提方案后，两条曲线在这一段靠得更近。相比之下，图 19 的 S1 关节参考角度几乎不变，更容易看清运动后期仍留下的偏差\cite{p1}。
-\clearpage
+在 Baxter 单臂实验中，作者用 MoveIt 记录关节轨迹，再让七个关节跟踪这段轨迹。原文图 18 中，肩关节 S0 的参考角度在开始阶段变化较快。比例微分控制下，实际角度起初落后于参考，约在第 2 秒越过参考曲线，随后又从上方回落。采用所提方案后，两条曲线在这一段靠得更近。相比之下，图 19 的 S1 关节参考角度几乎不变，更容易看清运动后期仍留下的偏差\cite{p1}。
+
 \subsection{视觉伺服跟踪中的时变价值估计}
 
 移动机器人用相机跟踪运动轨迹时，即使当前图像与期望图像重合，下一时刻仍需根据参考运动发出速度指令。罗彪等采用自适应动态规划，把沿参考轨迹运动所需的速度与消除位姿偏差所需的修正量分开，再用评价网络估计从当前时刻起的累计代价\cite{p2}。在相机已标定、场景中有静止共面特征点的条件下，作者将当前图像和期望图像分别与同一参考图像建立单应关系，由此提取尺度化平移量和转角。
 
 记当前与期望的尺度化平移向量为 $p=(\bar x,\bar z)^{\mathrm T}$ 和 $p_d$，转角分别为 $\theta$ 和 $\theta_d$。两组平移分量所依附的坐标轴朝向不同，须先把期望分量旋转到当前坐标系，再作差。按原文式（14）的方向约定，取
-\begin{equation}
+\[
   e_\theta=\theta-\theta_d,\qquad
   \begin{bmatrix}e_x\\e_z\end{bmatrix}
   =p-\begin{bmatrix}\cos e_\theta&\sin e_\theta\\-\sin e_\theta&\cos e_\theta\end{bmatrix}p_d .
-\end{equation}
+\]
 设参考线速度、角速度为 $v_d,\omega_d$，实际指令为 $v,\omega$。令 $d^*>0$ 为固定参考坐标系原点到特征平面的距离，$\bar x=x/d^*$，$\bar z=z/d^*$。相机标定给出成像参数，这一深度常量仍需在线估计。作者在式（17）后交代了估计方法的来源\cite{p2}。对平移误差求导时，旋转矩阵也随航向变化。例如 $\dot e_z=e_x\omega+(v_d\cos e_\theta-v)/d^*$，于是选取
-\begin{equation}
+\[
   u_v=v_d\cos e_\theta-v,\qquad u_\omega=\omega_d-\omega,\qquad
   u=(u_v,u_\omega)^{\mathrm T} .
-\end{equation}
+\]
 代入其余两个分量，将 $e=(e_x,e_z,e_\theta)^{\mathrm T}$ 的变化分为参考运动引起的部分和控制输入引起的部分，得到
-\begin{equation}
+\begin{equation}\label{eq:visual}
   \dot e=\underbrace{\begin{bmatrix}-e_z\omega_d+v_d\sin e_\theta/d^*\\ e_x\omega_d\\0\end{bmatrix}}_{f(e,t)}
   +\underbrace{\begin{bmatrix}0&e_z\\1/d^*&-e_x\\0&1\end{bmatrix}}_{g(e)}u .
 \end{equation}
@@ -65,32 +65,31 @@
 
 原文四个共面特征点的仿真中，图3的修正量趋近于零，图5的实际速度则逐渐跟上参考速度。令 $e_\theta$ 和两项修正同时为零，指令恰好等于参考速度，因而两图相符。图6显示时变权值方案的方程残差比时变激活函数方案下降得快，但所展示的是多次尝试初值后选取的一组结果，尚不能由残差曲线判定实际累计代价更低。
 
-\clearpage
 \subsection{连续体机器人的局部逆运动学求解}
 
 绳驱连续体机器人依靠绳长变化使柔性本体弯曲。相同的收绳速度作用在不同弯曲姿态上，末端运动的方向和幅度可能不同。摩擦与迟滞又使得从绳长直接计算末端位置较为困难。张润宁等将问题缩小到当前姿态附近，用递归最小二乘法估计局部逆映射，再由变参递归神经网络根据末端偏差求驱动速度\cite{p3}。这样无需预先取得覆盖全部姿态的解析逆解。
 
 记驱动变量为 $q$，实际和期望末端位置分别为 $p_a$ 和 $p_d$。设局部位置映射 $p_a=M(q)$ 可微，以 $J$ 表示其雅可比矩阵。按期望位置减实际位置定义误差，有
-\begin{equation}
+\begin{equation}\label{eq:kinematic}
   J=\frac{\partial M}{\partial q},\qquad \dot p_a=J\dot q,\qquad
   e=p_d-p_a,\qquad \dot e=\dot p_d-J\dot q .
 \end{equation}
 如果末端只按期望速度运动，已有的位置偏差就会一直保留。作者为此指定 $\dot e=-\lambda S(e,t)$，其中 $\lambda>0$，$S$ 表示由网络生成的误差修正项。把指定的误差变化率代入上式，得到末端速度要求 $v_c$ 和对应的理想驱动速度：
-\begin{equation}
+\begin{equation}\label{eq:inverse}
   J\dot q=v_c,\qquad v_c=\dot p_d+\lambda S(e,t),\qquad
   \dot q_{\mathrm{ideal}}=J^\dagger v_c .
 \end{equation}
 当 $v_c$ 位于 $J$ 的值域内，伪逆 $J^\dagger$ 给出满足要求的最小范数解。若驱动有冗余，还可以叠加不改变末端瞬时速度的零空间运动。反过来，在某个方向不能运动的姿态，增大反馈增益也不能使末端沿该方向运动。
 
 原文式（13）用当前误差的大小和运行时间共同调节反馈强度，并加入积分项。沿用原文记号，以 $P,Q$ 表示逐分量作用的非线性激活函数，可写为
-\begin{equation}
+\[
   S(e,t)=\exp\!\bigl(\xi_1\beta^t\lVert e\rVert_2\bigr)P(e)
   +\int_0^t\exp(\xi_2\tau+\xi_3)Q(e)\,\mathrm d\tau .
-\end{equation}
-其中 $\xi_1,\xi_2,\xi_3$ 为正，$\beta>1$。小误差段采用低于一次的符号幂，使接近目标时仍有较强的修正作用。第一项中，运行时间越长，$\beta^t$ 越大，但在给定时刻，$\|e\|_2$ 越小，指数因子就越接近一。作者在定理 1 中讨论理想误差的有限时间收敛，时间估计的条件见第 2.4 节。
+\]
+其中 $\xi_1,\xi_2,\xi_3$ 为正，$\beta>1$。小误差段采用低于一次的符号幂，使接近目标时仍有较强的修正作用。这里保留原文式（13）中 $Q(e)$ 的记法。若代入当前误差 $e(t)$，它可移到积分号外；若代入历史误差 $e(\tau)$，则一般不能这样处理。这一区别关系到第 2.4 节对收敛时间的估计。
 
 实际控制还要用估计值代替未知伪逆。作者先对驱动量施加小幅变化，测得初始映射，再用视觉位置计算跟踪误差，用相邻位置的差分速度更新逆映射。记 $X=(J^\dagger)^{\mathrm T}$，末端与驱动维数分别为 $m$ 和 $s$。将历次末端速度按遗忘因子加权组成列块矩阵 $\dot P_{a,k}$。在乘积可逆时，按原文式（24）令 $K_k=(\dot P_{a,k}\dot P_{a,k}^{\mathrm T})^{-1}$，定义增益列向量 $L_k=K_k\dot p_{a,k}$。用驱动速度数据 $\dot q_k$ 修正估计，再计算待发指令：
-\begin{equation}
+\begin{equation}\label{eq:rls}
   \hat X_k=\hat X_{k-1}+L_k\bigl(\dot q_k-\hat X_{k-1}^{\mathrm T}\dot p_{a,k}\bigr)^{\mathrm T},
   \qquad \dot q_{\mathrm{cmd}}=\hat X_k^{\mathrm T}v_c .
 \end{equation}
@@ -98,11 +97,10 @@
 
 时间因素在这篇论文的实验中尤其重要。原文图 6 是长时仿真，图 8、9 则是单节绳驱样机在 10 赫兹下运行 180 秒的记录。图 8(b) 至 (e) 的四种变参方法在该试验中出现轨迹发散，作者将其归因于设计参数随时间增长。改进方法与定参方法的末端跟踪均方根误差分别为 0.854 和 1.307 毫米。另据表 7，增加一个约 13 克的负载时，误差为 0.986 毫米；无负载但存在障碍物时为 0.869 毫米。这两项试验分别改变了负载和接触条件\cite{p3}。
 
-\clearpage
 \subsection{柔性机械臂的关节跟踪与振动抑制}
 
 柔性机械臂的关节到达指定角度后，杆件仍可能绕弯曲平衡位置振动。编码器能够测出关节转角，却不能仅凭这一读数确定末端挠度。刘城焱等利用关节运动与弹性振动的时间尺度差异，分别设计跟踪和抑振控制器，再把两者的输出叠加到同一电机上\cite{p4}。作者用前两阶弹性模态近似连杆变形，记关节角为 $\theta$，模态坐标为 $q$，将速度相关的非线性项与重力项合记为 $h$，动力学模型可写成
-\begin{equation}
+\begin{equation}\label{eq:flex}
   y=\begin{bmatrix}\theta\\q\end{bmatrix},\qquad
   M(y)\ddot y+B\dot y+Ky+h(y,\dot y)=\begin{bmatrix}U+d\\0\end{bmatrix} .
 \end{equation}
@@ -111,11 +109,11 @@
 当弹性刚度足够大、快慢运动的特征时间相差明显时，作者取与刚度尺度成反比的小参数 $\varepsilon$，令 $q=\varepsilon z$。在慢时间尺度上取弹性部分的准稳态，得到关节运动方程；在快时间 $\mu=t/\sqrt{\varepsilon}$ 下把慢变量暂视为常量，考察 $z$ 偏离准稳态的部分。分解后的干扰也分别进入两个子系统。
 
 记慢变关节角为 $\bar\theta$，期望角为 $\theta_d$，名义惯量为 $J_0$。用径向基函数网络逼近慢系统的非线性项，记理想网络输出为 $w^{\mathrm T}\phi$，将逼近残差、惯量偏差产生的项及慢干扰合记为 $\Delta$。取角误差 $e=\bar\theta-\theta_d$，构造滑模面 $s=\dot e+ce$，则
-\begin{equation}
+\begin{equation}\label{eq:surface}
   \dot s=c\dot e+w^{\mathrm T}\phi+J_0^{-1}U_s+\Delta-\ddot\theta_d .
 \end{equation}
 在 $s=0$ 上，$c>0$ 使角误差指数衰减。为使运动趋向该面，以网络输出和干扰观测值抵消估计得到的非线性项与干扰，选取正增益 $k_1,k_2$，可得
-\begin{equation}
+\begin{equation}\label{eq:slow}
   \begin{aligned}
     U_s&=J_0\bigl(\ddot\theta_d-c\dot e-\hat w^{\mathrm T}\phi-\hat\Delta-k_1s-k_2\operatorname{sgn}s\bigr),\\
     \dot s&=-k_1s-k_2\operatorname{sgn}s+(w-\hat w)^{\mathrm T}\phi+\Delta-\hat\Delta .
@@ -132,23 +130,22 @@
 
 在单连杆实验台上，作者每隔 0.5 毫秒采集一次光电编码器角度，向后差分获得角速度。第二工况下，关节平均和最大绝对角误差分别为 $0.0509^\circ$ 和 $0.1003^\circ$。这两项数据对应关节跟踪；实际杆端形变还需要另一种测量\cite{p4}。
 
-\clearpage
-\subsection{移动机器人的侧偏刚度估计与约束预测控制}
+\subsection{车辆轨迹跟踪中的侧偏刚度估计与约束预测控制}
 
 四轮移动机器人转弯时，前轮偏角相同，轮胎所能提供的侧向力却会随载荷和路况改变。如果预测模型始终采用一组固定的侧偏刚度，控制器就可能低估或高估下一时刻的航向变化。张浪文等在模型预测控制中引入两种网络，一种根据车辆运动状态更新轮胎参数，另一种求解带约束的控制增量\cite{p5}。前者改变对车辆运动的预测，后者决定在当前预测下如何转向和加减速。
 
 作者以两个速度分量 $v_x,v_y$、横摆角速度 $\omega$、加速度 $a$ 和前轮偏角 $\delta_f$ 为输入，利用离线训练的卷积神经网络估计前后轮侧偏刚度 $\hat C_f,\hat C_r$。以横向偏差 $y_e$、航向偏差 $\varphi_e$ 及其变化率描述横向运动，再加入纵向位置与速度偏差 $x_e,v_e$，构成误差模型：
-\begin{equation}
+\[
   x=(y_e,\dot y_e,\varphi_e,\dot\varphi_e,x_e,v_e)^{\mathrm T},\qquad
   u=(\delta_f,a)^{\mathrm T},\qquad \dot x=Ax+Bu+C .
-\end{equation}
+\]
 刚度估计值用于更新模型系数。例如，质量为 $m$ 时，原文式（10）中前轮偏角对横向误差加速度的系数为 $2\hat C_f/m$。因此即使测得的偏差不变，刚度估计发生变化，也会改变模型预测的转向效果。道路曲率的影响则计入偏置项 $C$。
 
 将连续模型离散化，记所得系数为 $\bar A,\bar B,\bar C$。在第 $k$ 个采样时刻，上一拍的输入 $u_{k-1}$ 已知，把本拍输入写成它与增量之和，便可将一步预测整理成
-\begin{equation}
+\begin{equation}\label{eq:predict}
   x_{k+1\mid k}=\bar A x_k+\bar B u_{k-1}+\bar C+\bar B\Delta u_{k\mid k} .
 \end{equation}
-沿预测时域递推，将各步误差堆叠为 $X$，控制时域内待求的增量堆叠为 $z$，则 $X=X_0+Sz$。这里 $X_0$ 为保持原输入时的预测，$S$ 描述各步增量对以后运动的影响。用分块权重 $\mathcal Q,\mathcal R$ 分别惩罚预测偏差和输入变化，展开二次型并去掉与 $z$ 无关的常数，得到与原文式（22）对应的二次规划：
+在本次预测中固定模型系数，控制时域结束后令输入增量为零，即保持最后一次求得的输入。沿预测时域递推，将各步误差堆叠为 $X$，控制时域内待求的增量堆叠为 $z$，则 $X=X_0+Sz$。这里 $X_0$ 为保持原输入时的预测，$S$ 描述各步增量对以后运动的影响。用分块权重 $\mathcal Q,\mathcal R$ 分别惩罚预测偏差和输入变化，展开二次型并去掉与 $z$ 无关的常数，得到与原文式（22）对应的二次规划：
 \begin{equation}
   \begin{aligned}
     &\min_z\ \tfrac12 z^{\mathrm T}Hz+g^{\mathrm T}z,\qquad
@@ -157,10 +154,10 @@
   \end{aligned}
 \end{equation}
 其中 $Dz\leq b$ 汇集状态和输入的上下限，增量界则限制每拍允许的变化幅度。原对偶神经网络同时更新增量和约束乘子，用投影处理变量边界。这一过程求的是当前优化问题的解，无需重新训练卷积网络。取所得序列的第一组增量，实际指令为
-\begin{equation}
+\[
   \delta_{f,k}=\delta_{f,k-1}+\Delta\delta_{f,k\mid k},\qquad
   a_k=a_{k-1}+\Delta a_{k\mid k} .
-\end{equation}
+\]
 下一拍用新测量修正预测起点并重新求解。作者在终端误差和增量取零等条件下比较相邻两拍的最优代价。
 
 作者在 CarSim 中采用 B 级两厢乘用车模型生成 12\,572 个数据点，其中 80\% 用于训练，20\% 用于验证。在 Simulink 的给定路径上，参考速度为 10 米每秒，采样周期为 100 毫秒，预测十步、控制两步。原文图 5 起点附近的直线段几乎看不出各轨迹的差别，到两个弯道外侧，线性二次型调节的轨迹与参考线才明显分开。按表 1，线性二次型调节、经典模型预测控制、反向传播网络与预测控制组合、所提方案的跟踪均方根误差依次为 0.3752、0.2032、0.1409 和 0.0638 米\cite{p5}。

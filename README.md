@@ -1,6 +1,6 @@
-# 神经网络在机器人智能控制中的应用与研究进展
+# 神经网络在机器人运动控制中的应用与分析
 
-《自动控制原理下》文献阅读报告 · 第五版联合审查稿
+《自动控制原理下》文献阅读报告 · 第六版首轮审阅稿 · 23 页
 
 [阅读完整 PDF](report/main.pdf) · [浏览 LaTeX 源码](report/) · [下载源码压缩包](LaTeX源码.zip)
 
@@ -10,10 +10,10 @@
 
 | PDF 页码 | 内容 | 源文件 |
 | --- | --- | --- |
-| 3–10 | 摘要、选文依据及五篇文献的建模与控制律 | [主文档](report/main.tex) · [文献梳理](report/studies.tex) |
-| 11–20 | 反馈控制、状态观测、性能评价以及 Diffusion Policy 和 OpenVLA 对比 | [论文评述](report/discussion.tex) |
-| 21–27 | 相机与机械臂坐标变换、停车控制、导航交接和耗时估计 | [总结与体会](report/reflection.tex) |
-| 28 | 参考文献及项目代码定位 | [文献与链接](report/references.tex) |
+| 3–9 | 摘要、选文依据及五篇文献的建模与控制律 | [主文档](report/main.tex) · [文献梳理](report/studies.tex) |
+| 9–16 | 反馈控制、状态观测、收敛性分析、性能评价及视觉反馈与动作生成 | [论文评述](report/discussion.tex) |
+| 17–22 | 视觉定位、导航交接、停车与展臂时序、路线选择和阅读体会 | [总结与体会](report/reflection.tex) |
+| 23 | 参考文献及项目代码定位 | [文献与链接](report/references.tex) |
 
 第三章的 18 次导航记录来自 [AIC ROS 2 项目](https://github.com/imsquner/aic-ros2-mobile-manipulation/tree/85e837e2689c7d1bb8a8eef9d2b2ec776a971ecb)。改变距离下限后重新统计的是同一批终点，不是重新运行的抓取实验，也不代表抓取成功率。
 

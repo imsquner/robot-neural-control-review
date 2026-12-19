@@ -15,7 +15,7 @@
 \draw[flow] (0,0) -- node[above,pos=.23] {$r$} (sum);
 \node at (1.16,.26) {$+$};\node at (1.34,-.47) {$-$};
 \draw[flow] (sum) -- node[above,pos=.73] {$e$} (ctrl);
-\draw[flow] (ctrl) -- node[above,pos=.22] {$u$} (bot);
+\draw[flow] (ctrl) -- node[below,pos=.24] {$u$} (bot);
 \draw[flow] (bot) -- node[above,pos=.78] {输出 $y$} (13.5,0);
 \draw[flow] (8.53,.99) -- node[right] {外扰 $d$} (bot);
 \fill[ink] (11.65,0) circle (1.6pt);\draw[meas] (11.65,0) -- (sen);
@@ -23,47 +23,14 @@
 \draw[meas] (est) -| node[below,pos=.24] {反馈量 $\hat y$} (sum);
 \draw[flow] (net) -- (ctrl);
 \draw[opt] (.76,0) |- node[above,pos=.75] {参考信息} (net);
-\draw[opt] (2.42,0) |- (net.south west);
+\draw[opt] (2.42,0) |- (3.82,.88) -- (3.82,1.10);
 \draw[opt,preaction={draw=white,solid,line width=3pt,-}] (est.north) -- (7.18,-.64) -- (6.79,-.64) -- (6.79,1.53) -- (net.east);
-\node[anchor=west,text=copper] at (6.87,1.57) {可用状态};
+\node[anchor=west,text=copper] at (6.87,1.57) {测量或估计状态};
+\node[anchor=west,text=copper] at (6.87,2.18) {上一时刻的控制量};
+\draw[opt] (6.79,2.18) -| (5.53,1.96);
 \foreach \pos in {.76,2.42}{\fill[ink] (\pos,0) circle(1.4pt);}
 \end{tikzpicture}
 \caption{基于神经网络的机器人闭环控制系统结构示意图}\label{fig:loop}
-\end{figure}}
-\newcommand{\rolefigure}{
-\begin{figure}[htbp]\centering
-\begin{tikzpicture}[diagram]
-\tikzset{actuator/.style={block=pine,minimum width=26mm,minimum height=7mm},
-part/.style={block=copper,minimum width=32mm,minimum height=7mm},
-calcstep/.style={block=marine,minimum width=38mm,minimum height=7mm}}
-\foreach \pos/\name in {1/被控对象,3.97/网络给出的量,8.06/反馈律中的处理,12.28/下发指令}{\node[text=marine] at (\pos,.72) {\name};}
-\draw[marine] (0,.35)--(13.61,.35);
-\foreach \num/\obj/\op/\conversion/\act in {0/关节臂/补偿力矩 $\hat W^{\mathrm T}\psi$/加反馈与外扰补偿/关节力矩 $\tau$,1/视觉平台/时变价值 $\hat V$/取梯度并还原速度/$v$、$\omega$,2/连续体臂/误差修正 $S$/叠加前馈并求逆解/驱动速度 $\dot q$}{
-\begin{scope}[yshift={-\num*9mm-2.2mm}]
-\node at (1,0) {\obj};
-\node[part] (role) at (3.97,0) {\op};
-\node[calcstep] (convert) at (8.06,0) {\conversion};
-\node[actuator] (out) at (12.28,0) {\act};
-\draw[flow] (role)--(convert);\draw[meas] (convert)--(out);
-\end{scope}}
-\draw[ink!30] (0,-2.50)--(13.61,-2.50);
-\node at (1,-3.42) {柔性臂};
-\node[part] (slow) at (3.97,-2.99) {慢环非线性项};
-\node[part] (fast) at (3.97,-3.86) {快环抑振价值};
-\node[calcstep] (us) at (8.06,-2.99) {乘惯量并合成 $U_s$};
-\node[calcstep] (uf) at (8.06,-3.86) {按梯度求 $U_f$};
-\node[draw=ink,circle,inner sep=1pt] (plus) at (10.47,-3.42) {$+$};
-\node[actuator] (motor) at (12.28,-3.42) {电机力矩 $U$};
-\draw[flow] (slow)--(us);\draw[flow] (fast)--(uf);
-\draw[flow] (us)-|(plus);\draw[flow] (uf)-|(plus);\draw[meas] (plus)--(motor);
-\draw[ink!30] (0,-4.34)--(13.61,-4.34);
-\node at (1,-4.94) {四轮车辆};
-\node[part] (stiff) at (3.97,-4.94) {前后轮侧偏刚度};
-\node[calcstep,align=center] (solve) at (8.06,-4.94) {更新模型，原对偶网络\\求解控制增量序列};
-\node[actuator,align=center] (car) at (12.28,-4.94) {取首步更新\\转角与加速度};
-\draw[flow] (stiff)--(solve);\draw[meas] (solve)--(car);
-\end{tikzpicture}
-\caption{五种控制方案中网络输出到执行指令的转换}\label{fig:role}
 \end{figure}}
 \newcommand{\projectfigure}{
 \begin{figure}[htbp]\centering
@@ -71,7 +38,7 @@ calcstep/.style={block=marine,minimum width=38mm,minimum height=7mm}}
 \draw[region=marine] (0,0) rectangle (6.12,3.95);
 \draw[region=pine] (6.36,0) rectangle (13.92,3.95);
 \node[text=marine] at (3.06,3.57) {（a）近场对接的平面几何};
-\node[text=pine] at (10.14,3.57) {（b）各阶段的基座距离（米）};
+\node[text=pine] at (10.14,3.57) {（b）基座至物块的距离判据（m）};
 \begin{scope}[shift={(1.35,1.55)}]
 \foreach \xx in {-.65,.58}{
   \foreach \yy in {-.67,.67}{
@@ -85,7 +52,7 @@ calcstep/.style={block=marine,minimum width=38mm,minimum height=7mm}}
 \coordinate (origin) at (0,0);
 \coordinate (cube) at (3.68,1.15);
 \draw[fill=copper!20,draw=copper,line width=.85pt] (3.43,.90) rectangle (3.93,1.40);
-\node[right,text=copper] at (3.95,1.16) {物块};
+\node[below,text=copper] at (4.02,.88) {物块};
 \draw[flow] (origin)--(4.31,0) node[below left] {车头方向};
 \draw[draw=copper,line width=.85pt,densely dashed] (origin)--node[above,sloped,pos=.56] {距离 $d$} (cube);
 \draw[->,draw=marine,line width=.85pt] (2.09,0) arc[start angle=0,end angle=17.35,radius=2.09cm];
@@ -97,22 +64,50 @@ calcstep/.style={block=marine,minimum width=38mm,minimum height=7mm}}
 \end{scope}
 \begin{scope}[shift={(6.81,0)}]
 \foreach \xx/\str in {.5/0.35,2.3/0.50,6.5/0.85}{
-  \draw[ink!35,dashed] (\xx,.5)--(\xx,3.15);
+  \draw[ink!35,dashed] (\xx,.5)--(\xx,.78);
   \node at (\xx,.27) {\str};}
 \draw[ink!60] (0,.53)--(6.77,.53);
 \draw[marine,fill=marine!14] (2.3,2.55) rectangle (6.5,3.05);
-\node at (4.4,2.8) {途中交接 $0.50$--$0.85$};
+\node at (4.4,2.8) {原交接区间 $0.50$--$0.85$};
 \draw[copper,fill=copper!14] (.5,1.69) rectangle (2.06,2.19);
 \node[anchor=west] at (2.4,1.94) {终停判据 $0.35$--$0.48$};
 \draw[pine,fill=pine!32] (.5,.83) rectangle (.98,1.33);
-\node[anchor=west] at (1.11,1.08) {同时满足保持条件约 $0.35$--$0.39$};
+\node[anchor=west] at (1.11,1.08) {保持与终停同拍交集约 $0.35$--$0.39$};
 \end{scope}
 \node[block=marine,minimum width=26mm] (nav) at (1.35,-.92) {导航接近};
 \node[block=marine,minimum width=27mm] (gate) at (5.03,-.92) {取消与交接确认};
-\node[block=copper,minimum width=30mm] (drive) at (8.84,-.92) {对正、接近与保持};
+\node[block=copper,minimum width=30mm] (drive) at (8.84,-.92) {对正、接近\\保持 $0.60\,\mathrm{s}$};
 \node[block=pine,minimum width=28mm] (stop) at (12.48,-.92) {停稳后视觉精调};
 \draw[flow] (nav)--(gate);\draw[flow] (gate)--(drive);\draw[flow] (drive)--(stop);
 \end{tikzpicture}
-\caption{移动机器人接近物块的几何关系与交接条件（原理示意，非实测轨迹）}\label{fig:project}
+\caption{导航交接与停车判据示意（仅示正常流程，区间不代表实测分布）}\label{fig:project}
+\end{figure}}
+\newcommand{\timingfigure}{
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[diagram,
+  phase/.style={draw=##1,fill=##1!10,line width=.65pt,rounded corners=1pt}]
+\foreach \offset/\modeName/\armStart/\armEnd/\readyAt in
+  {0/串行/8.6/11.2/11.2,-2/并行/5.1/7.7/8.6}{
+  \begin{scope}[shift={(0,\offset)}]
+  \node[text=marine] at (.52,-.39) {\modeName};
+  \node at (1.89,0) {底盘};
+  \node at (1.89,-.78) {机械臂};
+  \draw[phase=marine] (2.65,-.29) rectangle (6.3,.29);
+  \node at (4.475,0) {导航接近};
+  \draw[phase=marine] (6.3,-.29) rectangle (8.6,.29);
+  \node at (7.45,0) {对接与停稳};
+  \draw[phase=copper] (\armStart,-1.07) rectangle (\armEnd,-.49);
+  \node at ({(\armStart+\armEnd)/2},-.78) {展开至识别姿态};
+  \draw[ink!70,densely dotted] (8.6,0) -- (\readyAt,0)
+    (\armEnd,-.78) -- (\readyAt,-.78);
+  \draw[ink,line width=.65pt] (\readyAt,0) -- (\readyAt,-.78);
+  \fill[ink] (\readyAt,-.39) circle(1.5pt);
+  \draw[flow] (\readyAt,-.39) -- ++(.48,0) node[right,text=pine] {允许抓取};
+  \end{scope}}
+\draw[ink!30] (0,-1.39)--(13.8,-1.39);
+\draw[flow] (2.65,-3.38)--(13.65,-3.38) node[above left] {时间};
+\node[anchor=west] at (0,-3.85) {底盘与机械臂均到位并稳定后才允许抓取。各阶段时长仅作示意。};
+\end{tikzpicture}
+\caption{底盘接近与机械臂展开的串行、并行时序}\label{fig:timing}
 \end{figure}}
 
